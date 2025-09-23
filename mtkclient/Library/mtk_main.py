@@ -48,11 +48,16 @@ class ArgHandler(metaclass=LogBase):
                 config.stock = args.stock
         except AttributeError:
             pass
-
         config.reconnect = True
         try:
             if args.noreconnect is not None:
                 config.reconnect = not args.noreconnect
+        except AttributeError:
+            pass
+        config.libusb0 = False
+        try:
+            if args.libusb0 is not None:
+                config.libusb0 = args.libusb0
         except AttributeError:
             pass
         config.uartloglevel = 2
@@ -106,7 +111,7 @@ class ArgHandler(metaclass=LogBase):
         except AttributeError:
             pass
         try:
-            if args.preloader is not None:
+            if args.var1 is not None:
                 config.chipconfig.var1 = getint(args.var1)
                 self.info("O:Var1:\t\t" + hex(config.chipconfig.var1))
         except AttributeError:

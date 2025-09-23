@@ -2,6 +2,7 @@
 # MTK Flash Client (c) B.Kerler 2018-2024.
 # Licensed under GPLv3 License
 import argparse
+import sys
 from mtkclient.Library.mtk_main import Main, metamodes
 
 info = "MTK Flash/Exploit Client Public V2.0.1 (c) B.Kerler 2018-2024"
@@ -958,6 +959,26 @@ def main():
     da_poke.add_argument('--noreconnect', action="store_true", help='Disable reconnect')
     da_dump.add_argument('--noreconnect', action="store_true", help='Disable reconnect')
     da_rpmb.add_argument('--noreconnect', action="store_true", help='Disable reconnect')
+    if sys.platform == "win32":
+          parser_script.add_argument('--libusb0', action="store_true", help='Use Libusb0 with filter install (must run as admin to install)')
+          parser_printgpt.add_argument('--libusb0', action="store_true", help='Use Libusb0 with filter install (must run as admin to install)')
+          parser_footer.add_argument('--libusb0', action="store_true", help='Use Libusb0 with filter install (must run as admin to install)')
+          parser_e.add_argument('--libusb0', action="store_true", help='Use Libusb0 with filter install (must run as admin to install)')
+          parser_es.add_argument('--libusb0', action="store_true", help='Use Libusb0 with filter install (must run as admin to install)')
+          parser_wl.add_argument('--libusb0', action="store_true", help='Use Libusb0 with filter install (must run as admin to install)')
+          parser_wf.add_argument('--libusb0', action="store_true", help='Use Libusb0 with filter install (must run as admin to install)')
+          parser_w.add_argument('--libusb0', action="store_true", help='Use Libusb0 with filter install (must run as admin to install)')
+          parser_rs.add_argument('--libusb0', action="store_true", help='Use Libusb0 with filter install (must run as admin to install)')
+          parser_rf.add_argument('--libusb0', action="store_true", help='Use Libusb0 with filter install (must run as admin to install)')
+          parser_rl.add_argument('--libusb0', action="store_true", help='Use Libusb0 with filter install (must run as admin to install)')
+          parser_gpt.add_argument('--libusb0', action="store_true", help='Use Libusb0 with filter install (must run as admin to install)')
+          parser_r.add_argument('--libusb0', action="store_true", help='Use Libusb0 with filter install (must run as admin to install)')
+          da_keys.add_argument('--libusb0', action="store_true", help='Use Libusb0 with filter install (must run as admin to install)')
+          da_unlock.add_argument('--libusb0', action="store_true", help='Use Libusb0 with filter install (must run as admin to install)')
+          da_peek.add_argument('--libusb0', action="store_true", help='Use Libusb0 with filter install (must run as admin to install)')
+          da_poke.add_argument('--libusb0', action="store_true", help='Use Libusb0 with filter install (must run as admin to install)')
+          da_dump.add_argument('--libusb0', action="store_true", help='Use Libusb0 with filter install (must run as admin to install)')
+          da_rpmb.add_argument('--libusb0', action="store_true", help='Use Libusb0 with filter install (must run as admin to install)')
 
     parser_script.add_argument('--stock', action="store_true", help='use stock da')
     parser_printgpt.add_argument('--stock', action="store_true", help='use stock da')
@@ -1012,7 +1033,7 @@ def main():
     cmd = args.cmd
     if cmd not in cmds:
         parser.print_help()
-        exit(0)
+        sys.exit(1)
 
     mtk = Main(args).run(parser)
 
