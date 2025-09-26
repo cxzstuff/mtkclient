@@ -285,7 +285,7 @@ class DAXFlash(metaclass=LogBase):
                 if self.usbwrite(pkt1):
                     if self.usbwrite(param):
                         if self.send_data(da):
-                            if addr == 0x68000000:
+                            if addr == 0x4FFF0000:
                                 if display:
                                     self.info("Extensions were accepted. Jumping to extensions...")
                             else:
@@ -420,8 +420,8 @@ class DAXFlash(metaclass=LogBase):
 
                 ne = NandExtension()
                 param = pack("<IIQQ", storage, parttype, addr, length)
-                param += pack("<IIIIIIII", ne.cellusage, ne.addr_type, ne.bin_type, ne.operation_type,
-                              ne.sys_slc_percent, ne.usr_slc_percent, ne.phy_max_size, 0x0)
+                param += pack("<IIIIIIII", ne.cellusage, ne.addr_type, ne.bin_type, ne.region,
+                              ne.format_level, ne.sys_slc_percent, ne.usr_slc_percent, ne.phy_max_size)
                 if self.send_param(param):
                     status = self.status()
                     while status == 0x40040004:  # STATUS_CONTINUE
@@ -580,6 +580,8 @@ class DAXFlash(metaclass=LogBase):
             pos += 1
             nand.nand_id = bytearray(resp[pos:pos + 12])
             if nand.type != 0:
+                self.mtk.config.pagesize = nand.page_size
+                self.mtk.daloader.daconfig.pagesize = nand.page_size
                 if display:
                     self.info(f"NAND Pagesize:   {hex(nand.page_size)}")
                     self.info(f"NAND Blocksize:  {hex(nand.block_size)}")
@@ -787,8 +789,9 @@ class DAXFlash(metaclass=LogBase):
                 # section: boot,user of emmc:8, LU1, LU2
                 ne = NandExtension()
                 param = pack("<IIQQ", storage, parttype, addr, size)
-                param += pack("<IIIIIIII", ne.cellusage, ne.addr_type, ne.bin_type, ne.operation_type,
-                              ne.sys_slc_percent, ne.usr_slc_percent, ne.phy_max_size, 0x0)
+                param += pack("<IIIIIIII", ne.cellusage, ne.addr_type, ne.bin_type, ne.region,
+                              ne.operation_type, ne.sys_slc_percent, ne.usr_slc_percent,
+                              ne.phy_max_size)
                 if self.send_param(param):
                     return True
             else:
@@ -804,8 +807,9 @@ class DAXFlash(metaclass=LogBase):
                 # section: boot,user of emmc:8, LU1, LU2
                 ne = NandExtension()
                 param = pack("<IIQQ", storage, parttype, addr, size)
-                param += pack("<IIIIIIII", ne.cellusage, ne.addr_type, ne.bin_type, ne.operation_type,
-                              ne.sys_slc_percent, ne.usr_slc_percent, ne.phy_max_size, 0x0)
+                param += pack("<IIIIIIII", ne.cellusage, ne.addr_type, ne.bin_type, ne.region,
+                              ne.operation_type, ne.sys_slc_percent, ne.usr_slc_percent,
+                              ne.phy_max_size)
                 self.send_param(param)
                 status = self.status()
                 if status == 0x0:
@@ -1252,7 +1256,7 @@ class DAXFlash(metaclass=LogBase):
                     daextdata = self.xft.patch()
                     if daextdata is not None:
                         self.daext = False
-                        if self.boot_to(addr=0x68000000, da=daextdata):
+                        if self.boot_to(addr=0x4FFF0000, da=daextdata):
                             ret = self.send_devctrl(XCmd.CUSTOM_ACK)
                             status = self.status()
                             if status == 0x0 and unpack("<I", ret)[0] == 0xA1A2A3A4:
